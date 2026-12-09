@@ -1,0 +1,191 @@
+package com.example.myapplication.view
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.myapplication.R
+import com.example.myapplication.modeldata.DetailHewan
+import com.example.myapplication.modeldata.UIStateHewan
+import com.example.myapplication.uicontroller.route.DestinasiEntry
+import com.example.myapplication.viewmodel.EntryViewModel
+import com.example.myapplication.viewmodel.PenyediaViewModel
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EntryHewanScreen(
+    navigateBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: EntryViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+    val coroutineScope = rememberCoroutineScope()
+    Scaffold(
+        topBar = {
+            TernakTopAppBar(
+                title = stringResource(DestinasiEntry.titleRes),
+                canNavigateBack = true,
+                navigateUp = navigateBack
+            )
+        },
+        modifier = modifier
+    ) { innerPadding ->
+        EntryHewanBody(
+            uiStateHewan = viewModel.uiStateHewan,
+            errorMessage = viewModel.errorMessage,
+            onHewanValueChange = viewModel::updateUiState,
+            onSaveClick = {
+                coroutineScope.launch {
+                    val isSuccess = viewModel.addHewan()
+                    if (isSuccess) {
+                        navigateBack()
+                    }
+                }
+            },
+            modifier = Modifier
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .fillMaxWidth()
+        )
+    }
+}
+
+@Composable
+fun EntryHewanBody(
+    uiStateHewan: UIStateHewan,
+    errorMessage: String?,
+    onHewanValueChange: (DetailHewan) -> Unit,
+    onSaveClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium)),
+        modifier = modifier.padding(dimensionResource(R.dimen.padding_medium))
+    ) {
+        FormTambahHewan(
+            detailHewan = uiStateHewan.detailHewan,
+            onValueChange = onHewanValueChange,
+            modifier = Modifier.fillMaxWidth()
+        )
+        if (!errorMessage.isNullOrBlank()) {
+            Text(
+                text = errorMessage,
+                color = colorResource(R.color.error_red),
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+        Button(
+            onClick = onSaveClick,
+            enabled = uiStateHewan.isEntryValid,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = colorResource(R.color.primary_green)
+            ),
+            shape = MaterialTheme.shapes.small,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.btn_submit))
+        }
+    }
+}
+
+@Composable
+fun FormTambahHewan(
+    detailHewan: DetailHewan,
+    modifier: Modifier = Modifier,
+    onValueChange: (DetailHewan) -> Unit = {},
+    enabled: Boolean = true
+) {
+    val statusTersedia = stringResource(R.string.status_tersedia)
+    val statusTerjual = stringResource(R.string.status_terjual)
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
+    ) {
+        OutlinedTextField(
+            value = detailHewan.nama,
+            onValueChange = { onValueChange(detailHewan.copy(nama = it)) },
+            label = { Text(stringResource(R.string.nama_hewan)) },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = enabled,
+            singleLine = true
+        )
+        OutlinedTextField(
+            value = detailHewan.jenis,
+            onValueChange = { onValueChange(detailHewan.copy(jenis = it)) },
+            label = { Text(stringResource(R.string.jenis_hewan)) },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = enabled,
+            singleLine = true
+        )
+        OutlinedTextField(
+            value = detailHewan.harga,
+            onValueChange = { input ->
+                if (input.all { it.isDigit() }) {
+                    onValueChange(detailHewan.copy(harga = input))
+                }
+            },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            label = { Text(stringResource(R.string.harga_hewan)) },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = enabled,
+            singleLine = true
+        )
+        OutlinedTextField(
+            value = detailHewan.tanggalLahir,
+            onValueChange = { onValueChange(detailHewan.copy(tanggalLahir = it)) },
+            label = { Text(stringResource(R.string.tanggal_lahir)) },
+            placeholder = { Text("2024-05-20") },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = enabled,
+            singleLine = true
+        )
+
+        Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_extra_small))) {
+            Text(
+                text = stringResource(R.string.status_hewan),
+                style = MaterialTheme.typography.labelLarge
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))) {
+                FilterChip(
+                    selected = detailHewan.status == statusTersedia,
+                    onClick = { onValueChange(detailHewan.copy(status = statusTersedia)) },
+                    label = { Text(statusTersedia) }
+                )
+                FilterChip(
+                    selected = detailHewan.status == statusTerjual,
+                    onClick = { onValueChange(detailHewan.copy(status = statusTerjual)) },
+                    label = { Text(statusTerjual) }
+                )
+            }
+        }
+
+        if (enabled) {
+            Text(
+                text = stringResource(R.string.required_field),
+                color = colorResource(R.color.text_secondary),
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
+}
