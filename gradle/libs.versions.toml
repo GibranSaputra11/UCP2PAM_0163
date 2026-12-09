@@ -8,6 +8,12 @@ lifecycleRuntimeKtx = "2.11.1"
 activityCompose = "1.13.0"
 kotlin = "2.2.10"
 composeBom = "2026.02.01"
+serialization = "1.7.3"
+retrofit = "2.11.0"
+retrofit-serialization = "1.0.0"
+okhttp = "4.12.0"
+lifecycle-compose = "2.9.3"
+navigation-compose = "2.9.3"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
