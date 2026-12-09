@@ -1,11 +1,12 @@
 const { db } = require('../models');
+const { Op } = require('sequelize');
 
 class HewanService {
   static async create(payload) {
     const t = await db.sequelize.transaction();
     try {
       const hewan = await db.Hewan.create(payload, { transaction: t });
-      
+
       await t.commit();
       return hewan;
     } catch (error) {
@@ -14,8 +15,23 @@ class HewanService {
     }
   }
 
-  static async getAll() {
+  static async getAll({ search, status } = {}) {
+    const whereClause = {};
+
+    if (search && search.trim() !== '') {
+      const keyword = `%${search.trim()}%`;
+      whereClause[Op.or] = [
+        { nama: { [Op.like]: keyword } },
+        { jenis: { [Op.like]: keyword } }
+      ];
+    }
+
+    if (status && ['tersedia', 'terjual'].includes(status)) {
+      whereClause.status = status;
+    }
+
     return await db.Hewan.findAll({
+      where: whereClause,
       order: [['createdAt', 'DESC']]
     });
   }
@@ -29,10 +45,10 @@ class HewanService {
   static async update(id, payload) {
     const t = await db.sequelize.transaction();
     try {
-      const hewan = await this.getById(id, t); 
-      
+      const hewan = await this.getById(id, t);
+
       const updatedHewan = await hewan.update(payload, { transaction: t });
-      
+
       await t.commit();
       return updatedHewan;
     } catch (error) {
@@ -46,7 +62,7 @@ class HewanService {
     try {
       const hewan = await this.getById(id, t);
       await hewan.destroy({ transaction: t });
-      
+
       await t.commit();
       return { message: 'Data hewan berhasil dihapus' };
     } catch (error) {

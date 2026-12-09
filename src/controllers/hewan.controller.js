@@ -2,7 +2,8 @@ const HewanService = require('../services/hewan.service');
 
 exports.getMany = async (req, res) => {
   try {
-    const data = await HewanService.getAll();
+    const { search, status } = req.query;
+    const data = await HewanService.getAll({ search, status });
     res.json({ success: true, message: 'Data berhasil diambil!', data });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
