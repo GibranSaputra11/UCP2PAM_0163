@@ -36,6 +36,9 @@
     <string name="label_status">Status :</string>
     <string name="required_field">* Wajib diisi</string>
 
+    <string name="ok">OK</string>
+    <string name="batal">Batal</string>
+
     <!-- Aksi & Status Umum -->
     <string name="back">Kembali</string>
     <string name="btn_submit">Simpan</string>
