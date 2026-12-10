@@ -38,6 +38,7 @@ fun EditHewanScreen(
         EntryHewanBody(
             uiStateHewan = viewModel.uiStateHewan,
             errorMessage = viewModel.errorMessage,
+            isStatusLocked = viewModel.isSudahTerjual,
             onHewanValueChange = viewModel::updateUiState,
             onSaveClick = {
                 coroutineScope.launch {

@@ -22,7 +22,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -105,7 +104,8 @@ fun EntryHewanBody(
     errorMessage: String?,
     onHewanValueChange: (DetailHewan) -> Unit,
     onSaveClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isStatusLocked: Boolean = false
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium)),
@@ -114,6 +114,7 @@ fun EntryHewanBody(
         FormTambahHewan(
             detailHewan = uiStateHewan.detailHewan,
             onValueChange = onHewanValueChange,
+            isStatusLocked = isStatusLocked,
             modifier = Modifier.fillMaxWidth()
         )
         if (!errorMessage.isNullOrBlank()) {
@@ -143,7 +144,8 @@ fun FormTambahHewan(
     detailHewan: DetailHewan,
     modifier: Modifier = Modifier,
     onValueChange: (DetailHewan) -> Unit = {},
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    isStatusLocked: Boolean = false
 ) {
     val statusTersedia = stringResource(R.string.status_tersedia)
     val statusTerjual = stringResource(R.string.status_terjual)
@@ -291,7 +293,7 @@ fun FormTambahHewan(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.selectable(
                     selected = detailHewan.status == statusTersedia,
-                    enabled = enabled,
+                    enabled = enabled && !isStatusLocked,
                     role = Role.RadioButton,
                     onClick = { onValueChange(detailHewan.copy(status = statusTersedia)) }
                 )
@@ -299,7 +301,7 @@ fun FormTambahHewan(
                 RadioButton(
                     selected = detailHewan.status == statusTersedia,
                     onClick = null,
-                    enabled = enabled,
+                    enabled = enabled && !isStatusLocked,
                     colors = RadioButtonDefaults.colors(
                         selectedColor = colorResource(R.color.primary_green)
                     )

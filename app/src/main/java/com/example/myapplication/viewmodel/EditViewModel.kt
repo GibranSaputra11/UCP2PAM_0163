@@ -26,6 +26,9 @@ class EditViewModel(
     var errorMessage by mutableStateOf<String?>(null)
         private set
 
+    var isSudahTerjual by mutableStateOf(false)
+        private set
+
     private val idHewan: Int = checkNotNull(savedStateHandle[DestinasiEdit.itemIdArg])
 
     init {
@@ -35,6 +38,7 @@ class EditViewModel(
                 val hewan = response.body()?.data
                 if (response.isSuccessful && hewan != null) {
                     uiStateHewan = hewan.toUiStateHewan(true)
+                    isSudahTerjual = hewan.status.equals("terjual", ignoreCase = true)
                 } else {
                     errorMessage = "Gagal memuat data hewan (${response.code()})"
                 }
@@ -88,6 +92,10 @@ class EditViewModel(
     }
 
     suspend fun editSatuHewan(): Boolean {
+        if (isSudahTerjual && uiStateHewan.detailHewan.status.equals("tersedia", ignoreCase = true)) {
+            errorMessage = "Hewan yang sudah terjual tidak dapat diubah ke tersedia"
+            return false
+        }
         if (!validasiInput()) {
             errorMessage = "Nama, jenis, dan harga (> 0) wajib diisi"
             return false
