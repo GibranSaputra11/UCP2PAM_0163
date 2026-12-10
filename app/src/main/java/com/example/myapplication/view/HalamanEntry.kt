@@ -179,7 +179,7 @@ fun FormTambahHewan(
         OutlinedTextField(
             value = detailHewan.harga,
             onValueChange = { input ->
-                if (input.all { it.isDigit() }) {
+                if (input.all { it.isDigit() } && input.length <= 10) {
                     onValueChange(detailHewan.copy(harga = input))
                 }
             },
