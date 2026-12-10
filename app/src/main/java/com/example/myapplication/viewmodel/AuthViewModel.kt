@@ -58,14 +58,15 @@ class AuthViewModel(private val repositoryTernak: RepositoryTernak) : ViewModel(
     fun register(username: String, email: String, password: String) {
         val cleanUser = username.trim()
         val cleanEmail = email.trim()
+        val regexUsername = Regex("^[a-zA-Z0-9_]+$")
 
         when {
             cleanUser.length < 3 -> {
                 statusUiAuth = StatusUiAuth.Error("Username minimal 3 karakter")
                 return
             }
-            cleanUser.contains(" ") -> {
-                statusUiAuth = StatusUiAuth.Error("Username tidak boleh mengandung spasi")
+            !regexUsername.matches(cleanUser) -> {
+                statusUiAuth = StatusUiAuth.Error("Username hanya boleh huruf, angka, dan underscore (_)")
                 return
             }
             !cleanEmail.contains("@") -> {
