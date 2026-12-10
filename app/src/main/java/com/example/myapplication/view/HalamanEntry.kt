@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -23,6 +24,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,10 +37,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.R
@@ -245,21 +250,54 @@ fun FormTambahHewan(
             }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_extra_small))) {
-            Text(
-                text = stringResource(R.string.status_hewan),
-                style = MaterialTheme.typography.labelLarge
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))) {
-                FilterChip(
+        Text(
+            text = stringResource(R.string.status_hewan),
+            style = MaterialTheme.typography.labelLarge
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.selectable(
                     selected = detailHewan.status == statusTersedia,
-                    onClick = { onValueChange(detailHewan.copy(status = statusTersedia)) },
-                    label = { Text(statusTersedia) }
+                    enabled = enabled,
+                    role = Role.RadioButton,
+                    onClick = { onValueChange(detailHewan.copy(status = statusTersedia)) }
                 )
-                FilterChip(
+            ) {
+                RadioButton(
+                    selected = detailHewan.status == statusTersedia,
+                    onClick = null,
+                    enabled = enabled,
+                    colors = RadioButtonDefaults.colors(
+                        selectedColor = colorResource(R.color.primary_green)
+                    )
+                )
+                Text(
+                    text = statusTersedia,
+                    modifier = Modifier.padding(start = dimensionResource(R.dimen.padding_extra_small))
+                )
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.selectable(
                     selected = detailHewan.status == statusTerjual,
-                    onClick = { onValueChange(detailHewan.copy(status = statusTerjual)) },
-                    label = { Text(statusTerjual) }
+                    enabled = enabled,
+                    role = Role.RadioButton,
+                    onClick = { onValueChange(detailHewan.copy(status = statusTerjual)) }
+                )
+            ) {
+                RadioButton(
+                    selected = detailHewan.status == statusTerjual,
+                    onClick = null,
+                    enabled = enabled,
+                    colors = RadioButtonDefaults.colors(
+                        selectedColor = colorResource(R.color.primary_green)
+                    )
+                )
+                Text(
+                    text = statusTerjual,
+                    modifier = Modifier.padding(start = dimensionResource(R.dimen.padding_extra_small))
                 )
             }
         }
