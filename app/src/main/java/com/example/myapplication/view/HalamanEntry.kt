@@ -29,6 +29,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -56,6 +57,7 @@ import com.example.myapplication.viewmodel.EntryViewModel
 import com.example.myapplication.viewmodel.PenyediaViewModel
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
@@ -151,7 +153,29 @@ fun FormTambahHewan(
     val statusTerjual = stringResource(R.string.status_terjual)
 
     var showDatePicker by remember { mutableStateOf(false) }
-    val datePickerState = rememberDatePickerState()
+    val todayCalendar = remember { Calendar.getInstance() }
+    val todayUtcMillis = remember {
+        Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            clear()
+            set(
+                todayCalendar.get(Calendar.YEAR),
+                todayCalendar.get(Calendar.MONTH),
+                todayCalendar.get(Calendar.DAY_OF_MONTH)
+            )
+        }.timeInMillis
+    }
+
+    val datePickerState = rememberDatePickerState(
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                return utcTimeMillis <= todayUtcMillis
+            }
+
+            override fun isSelectableYear(year: Int): Boolean {
+                return year <= todayCalendar.get(Calendar.YEAR)
+            }
+        }
+    )
     val dateInteractionSource = remember { MutableInteractionSource() }
 
     val daftarJenis = stringArrayResource(R.array.daftar_jenis_hewan)
