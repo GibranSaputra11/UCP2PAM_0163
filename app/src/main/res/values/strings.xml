@@ -52,4 +52,16 @@
     <string name="tanya_hapus">Apakah yakin ingin menghapus data hewan ini?</string>
     <string name="yes">Ya</string>
     <string name="no">Tidak</string>
+
+    <string-array name="daftar_jenis_hewan">
+        <item>Sapi</item>
+        <item>Kambing</item>
+        <item>Domba</item>
+        <item>Kerbau</item>
+        <item>Ayam</item>
+        <item>Bebek</item>
+        <item>Kuda</item>
+        <item>Kelinci</item>
+        <item>Babi</item>
+    </string-array>
 </resources>

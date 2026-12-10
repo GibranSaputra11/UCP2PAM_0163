@@ -18,7 +18,10 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
@@ -148,6 +152,9 @@ fun FormTambahHewan(
     val datePickerState = rememberDatePickerState()
     val dateInteractionSource = remember { MutableInteractionSource() }
 
+    val daftarJenis = stringArrayResource(R.array.daftar_jenis_hewan)
+    var expandedJenis by remember { mutableStateOf(false) }
+
     LaunchedEffect(dateInteractionSource) {
         dateInteractionSource.interactions.collect { interaction ->
             if (interaction is PressInteraction.Release && enabled) {
@@ -168,14 +175,39 @@ fun FormTambahHewan(
             enabled = enabled,
             singleLine = true
         )
-        OutlinedTextField(
-            value = detailHewan.jenis,
-            onValueChange = { onValueChange(detailHewan.copy(jenis = it)) },
-            label = { Text(stringResource(R.string.jenis_hewan)) },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = enabled,
-            singleLine = true
-        )
+        ExposedDropdownMenuBox(
+            expanded = expandedJenis,
+            onExpandedChange = { if (enabled) expandedJenis = !expandedJenis }
+        ) {
+            OutlinedTextField(
+                value = detailHewan.jenis,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text(stringResource(R.string.jenis_hewan)) },
+                trailingIcon = {
+                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedJenis)
+                },
+                modifier = Modifier
+                    .menuAnchor()
+                    .fillMaxWidth(),
+                enabled = enabled,
+                singleLine = true
+            )
+            ExposedDropdownMenu(
+                expanded = expandedJenis,
+                onDismissRequest = { expandedJenis = false }
+            ) {
+                daftarJenis.forEach { pilihanJenis ->
+                    DropdownMenuItem(
+                        text = { Text(pilihanJenis) },
+                        onClick = {
+                            onValueChange(detailHewan.copy(jenis = pilihanJenis))
+                            expandedJenis = false
+                        }
+                    )
+                }
+            }
+        }
         OutlinedTextField(
             value = detailHewan.harga,
             onValueChange = { input ->
