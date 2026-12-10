@@ -20,11 +20,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             UCP2TernakKUTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    TernakKUApp(
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                TernakKUApp()
             }
         }
     }
